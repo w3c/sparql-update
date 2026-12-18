@@ -813,7 +813,7 @@ DELETE DATA
           requests that would create an unallowed graph. If no data is to be inserted, then no graph will be created. Particularly, note that</p>
           <pre class="query nohighlight">INSERT ... { GRAPH &lt;g&gt; {} } ...</pre>
           <p>does not create &lt;g&gt;. If a user intends to create a graph regardless of the data to be inserted, then the graph management operations (<code><a href=
-          "#create">CREATE</a></code>/<code><a href="#create">LOAD</a></code>) may be used prior to any insertion operations.</p>
+          "#create">CREATE</a></code>/<code><a href="#load">LOAD</a></code>) may be used prior to any insertion operations.</p>
           <p>Blank nodes that appear in an <code>INSERT</code> clause operate similarly to blank nodes in the template of a <code>CONSTRUCT</code> query, i.e., they are re-instantiated for any
           solution of the <code>WHERE</code> clause; refer to <a data-cite="SPARQL12-QUERY#templatesWithBNodes">Templates with Blank Nodes</a> in SPARQL Query 1.2 and to the <a href=
           "#def_deleteinsertoperation">formal semantics of DELETE/INSERT</a> below for details. Blank nodes in the <code>WHERE</code> clause match data in the same way as for any SPARQL Query.</p>
