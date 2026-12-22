@@ -903,6 +903,8 @@ WHERE
             <p>Data before:</p>
             <pre class="data"><strong># Default graph</strong>
 PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
+PREFIX ns: &lt;http://example.org/ns#&gt;
+PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
 
 &lt;http://example/book1&gt; dc:title "Principles of Compiler Design" .
 &lt;http://example/book1&gt; dc:date "1977-01-01T00:00:00-02:00"^^xsd:dateTime .
@@ -916,11 +918,10 @@ PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
             <p>Data after:</p>
             <pre class="data"><strong># Default graph</strong>
 PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
+PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
 
-&lt;http://example/book2&gt; ns:price 42 .
-&lt;http://example/book2&gt; dc:title "David Copperfield" .
-&lt;http://example/book2&gt; dc:creator "Edmund Wells" .
-&lt;http://example/book2&gt; dc:date "1948-01-01T00:00:00-02:00"^^xsd:dateTime .
+&lt;http://example/book1&gt; dc:title "Principles of Compiler Design" .
+&lt;http://example/book1&gt; dc:date "1977-01-01T00:00:00-02:00"^^xsd:dateTime .
 
 &lt;http://example/book3&gt; dc:title "SPARQL 1.2 Tutorial" .</pre>
             <p><strong>Example 10:</strong></p>
