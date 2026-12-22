@@ -987,6 +987,7 @@ WHERE
             <p>Data before:</p>
             <pre class="data"><strong># Graph: http://example/bookStore</strong>
 PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
+PREFIX ns: &lt;http://example.org/ns#&gt;
 PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
 
 &lt;http://example/book1&gt; dc:title "Fundamentals of Compiler Design" .
@@ -1005,6 +1006,7 @@ PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
             <p>Data after:</p>
             <pre class="data"><strong># Graph: http://example/bookStore</strong>
 PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
+PREFIX ns: &lt;http://example.org/ns#&gt;
 PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
 
 &lt;http://example/book1&gt; dc:title "Fundamentals of Compiler Design" .
@@ -1607,6 +1609,7 @@ _:b a foaf:Person .
 </pre>
           <p>Data after:</p>
           <pre class="data"><strong># Default graph</strong>
+PREFIX :      &lt;http://example.com/&gt;
 PREFIX foaf:  &lt;http://xmlns.com/foaf/0.1/&gt;
 
 :s  a foaf:Person .
