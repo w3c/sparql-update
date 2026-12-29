@@ -360,7 +360,6 @@ span.cancast:hover { background-color: #ffa;
       <section id="related" data-include="https://w3c.github.io/rdf-common/sparql-related.html"></section>
     </section>
 
-<!-- BODY -->
     <section id="sec-intro">
       <h2>Introduction</h2>
       <p>SPARQL 1.2 Update is intended to be a standard language for specifying and executing updates to RDF graphs in a Graph Store.</p>
@@ -1885,27 +1884,7 @@ PREFIX foaf:  &lt;http://xmlns.com/foaf/0.1/&gt;
         and the [[[SPARQL12-PROTOCOL]]].
       </p>
     </section>
-    <section id="security-original">
-      <h2>Security Considerations</h2>
-      <p>Exposing RDF data for update creates many security issues which all deployments must be aware of, and consider the risks involved. This submission discusses some of the potential issues. New
-      security problems are discovered regularly, and each implementation introduces its own concerns. Consequently implementers should be aware that this is only a partial list containing possible
-      issues, and cannot be considered complete nor authoritative.</p>
-      <ul>
-        <li>Write access to data makes it inherently vulnerable to malicious access. Standard access and authentication techniques should be used in any networked environment. In particular, HTTPS
-        should be used, especially when implementing the SPARQL HTTP-based protocols. (i.e., encryption with challenge/response based password presentation, encrypted session tokens, etc). Some of
-        the weak points addressed by HTTPS are: authentication, active session integrity between client and server, preventing replays, preventing continuation of defunct sessions.</li>
-        <li>SPARQL Update incurs all of the security concerns of SPARQL Query. In particular, stores which treat IRIs as dereferenceable need to protect against dereferenced IRIs from being used to
-        invoke cross-site scripting attacks.</li>
-        <li>Implementations will need to enforce their standard permissions scheme carefully. Permissions schemes always require careful design, and it is important to ensure that privileges in one
-        area are not inadvertently applied to other parts of the system.</li>
-        <li>Systems that provide both read-only and writable interfaces can be subject to injection attacks in the read-only interface. In particular, a SPARQL endpoint with a Query service should be
-        careful of injection attacks aimed at interacting with an Update service on the same SPARQL endpoint. Like any client code, interaction between the query service and the update service should
-        ensure correct escaping of strings provided by the user.</li>
-        <li>While SPARQL Update and SPARQL Query are separate languages, some implementations may choose to offer both at the same SPARQL endpoint. In this case, it is important to consider that an
-        Update operation may be obscured to masquerade as a query. For instance, a string of unicode escapes in a PREFIX clause could be used to hide an Update Operation. Therefore, simple syntactic
-        tests are inadequate to determine if a string describes a query or an update.</li>
-      </ul>
-    </section>
+
     <section id="mediaType">
       <h2>Internet Media Type and File Extension</h2>
       <p>The Internet Media Type (formerly known as MIME Type) for the SPARQL Update Language is "<code>application/sparql-update</code>".</p>
@@ -1933,7 +1912,10 @@ PREFIX foaf:  &lt;http://xmlns.com/foaf/0.1/&gt;
           <dd>The syntax of the SPARQL Update Language is expressed over code points in Unicode [[UNICODE]]. The encoding is always UTF-8 [[RFC3629]].</dd>
           <dd>Unicode code points may also be expressed using an \uXXXX (U+0000 to U+FFFF) or \UXXXXXXXX (U+0000 to U+10FFFF), where X is a hexadecimal digit [0-9A-Fa-f], excluding U+D800 to U+DFFF, the <a data-cite="I18N-GLOSSARY#dfn-surrogate">surrogate code points</a>.</dd>
           <dt>Security considerations:</dt>
-          <dd>See SPARQL Update appendix A, <a href="#security-original">Security Considerations</a> as well as [[[RFC3629]]] [[RFC3629]] section 7, Security Considerations.</dd>
+          <dd>
+            See [[SPARQL12-UPDATE]] <a href="#security" class="sectionRef"></a>
+            as well as [[[RFC3629]]] [[RFC3629]] section 7, Security Considerations.
+          </dd>
           <dt>Interoperability considerations:</dt>
           <dd>There are no known interoperability issues.</dd>
           <dt>Published specification:</dt>
@@ -1976,15 +1958,113 @@ PREFIX foaf:  &lt;http://xmlns.com/foaf/0.1/&gt;
       </ul>
     </section>
     
-<!-- BODY -->
-    <section id="privacy">
-      <h2>Privacy Considerations</h2>
-      <p>TODO</p>
+    <section id="security" class="appendix informative">
+      <h2>Security Considerations</h2>
+      <p>
+        SPARQL Update incurs all of the security considerations of the SPARQL Query
+        Language, described in <a data-cite="SPARQL12-QUERY#security">Security
+        Considerations</a> of [[[SPARQL12-QUERY]]]; in particular, those arising from
+        the dereferencing of IRIs and from IRIs of similar appearance apply to update
+        requests as well as to queries. Making a graph store writable introduces
+        further issues which implementers should be aware of. New security problems
+        are discovered regularly, and each implementation introduces its own concerns,
+        so the following is only a partial list and can be considered neither complete
+        nor authoritative.
+      </p>
+      <ul>
+        <li>
+          Write access makes data inherently vulnerable to malicious access, and the
+          standard access and authentication techniques of any networked environment
+          apply, in particular HTTPS where the SPARQL HTTP-based protocols are used.
+          Among the weak points that HTTPS addresses are authentication of the parties,
+          the integrity of an active session between client and server, the replay of
+          requests, and the continued use of a defunct session.
+        </li>
+
+        <li>
+          An update changes persistent state. Its effects outlast the request, are
+          visible to other users of the graph store, and may not be recoverable. A
+          small request can have a large effect: <code>DROP ALL</code> or
+          <code>DELETE WHERE { ?s ?p ?o }</code> removes the entire contents of a
+          graph store.
+        </li>
+
+        <li>
+          <code>LOAD</code> writes the content of a dereferenced IRI into the graph
+          store, where later readers may treat it as data of local origin. Content
+          under the control of a third party, or read from a <code>file:</code> IRI,
+          becomes persistently readable through queries and may be passed on to
+          consumers that render or act on it.
+        </li>
+
+        <li>
+          Insertion consumes resources that are not released when the request
+          completes, and the size of the data added by <code>LOAD</code> is not known
+          in advance. Because <code>INSERT DATA</code> creates fresh blank nodes on
+          each execution, a request that is repeated or replayed accumulates data
+          rather than being idempotent.
+        </li>
+
+        <li>
+          The operations of a request are performed in order, and this
+          specification does not require a request, or a sequence of requests, to be
+          applied atomically. A failure part way through can leave partial effects,
+          and concurrent queries and updates may observe intermediate states.
+        </li>
+
+        <li>
+          While SPARQL Update and SPARQL Query are separate languages, some
+          implementations may choose to offer both at the same SPARQL endpoint.  In
+          this situation, it is important to consider that an Update operation may be
+          obscured to masquerade as a query. For instance, a string of unicode escapes
+          in a PREFIX clause could be used to hide an Update Operation. Therefore,
+          simple syntactic tests are inadequate to determine if a string describes a
+          query or an update.
+        </li>
+
+        <li>
+          Graph management operations act on graphs as a whole and on the structure
+          of the graph store, rather than on individual triples. Authorization
+          expressed over the content of graphs does not necessarily cover
+          <code>CREATE</code>, <code>DROP</code>, <code>COPY</code>,
+          <code>MOVE</code> and <code>ADD</code>, and relocating content between graphs
+          can change which agents are able to read it.
+        </li>
+      </ul>
     </section>
 
-    <section id="security">
-      <h2>Security Considerations</h2>
-      <p>TODO</p>
+    <section id="privacy" class="appendix informative">
+      <h2>Privacy Considerations</h2>
+      <p>
+        The considerations for query access to personally identifiable information
+        (PII) described in <a data-cite="SPARQL12-QUERY#privacy">Privacy
+        Considerations</a> of [[[SPARQL12-QUERY]]] apply to the data held in a graph
+        store. Update adds the ability to change that data, with the following
+        additional considerations.
+      </p>
+      <ul>
+        <li>The PII held by a system is not fixed when the system is deployed. An
+        update can introduce PII that was not present before, either directly with
+        <code>INSERT DATA</code> or by <code>LOAD</code> of a document obtained from
+        elsewhere, so the obligations arising from the data held can change after the
+        service is made available.</li>
+
+        <li>Update is also the means by which PII is removed, including in response to
+        requests for erasure. Removal from a graph changes what queries return; it
+        does not necessarily remove the data from the system, which may retain copies
+        in transaction logs, backups, caches, indexes, and in graphs created by
+        <code>COPY</code> and <code>ADD</code>.</li>
+
+        <li>Bringing data from several sources together in one graph store, and moving
+        data between graphs, is persistent and visible to other users of the graph
+        store. Combined data can identify individuals where the separate sources did
+        not, and relocating data can change which agents are able to read it.</li>
+
+        <li>An update request carries data as part of the request. Where requests are
+        recorded, for example in service logs, audit trails or replication streams,
+        PII in the request is recorded with them, and may persist beyond the lifetime
+        of that data in the graph store.</li>
+      </ul>
     </section>
 
     <section id="index"></section>
