@@ -124,6 +124,8 @@ pre.prototype	{ background-color:#f7f8ff;
                   padding: 1ex 2ex 0.5ex 2ex ; /* top, right, bottom, left */
                   page-break-inside: avoid ;
                   background-color: #F0F8F8 ; }
+.darkmode .defn { background-color: #202828 ; }
+
 div.defn p	{ margin-top: 1ex ; margin-bottom: 1.5ex ;}
 div.defn ul	{ margin-top: 1ex ; margin-bottom: 1.5ex ; }
 @media print	{ .defn { margin: 1em 1em 1em 1em ; } }
@@ -138,23 +140,27 @@ div.grammarExtract
 
 pre.codeBlock  { font-family:monospace ; page-break-inside: avoid ; 
                  margin: 0 ;
-	         margin-right: 2ex ;
+	               margin-right: 2ex ;
                  border: thin solid #888888; }
-
-
-
 
 /* Examples */
 pre.data	{ border: thin solid #88AA88;
                   background-color: #E8F0E8;
                   margin: 1em 4em 1em 0em ; }
+.darkmode pre.data { background-color: #384038; }
 
 pre.dataExcerpt	{ border: thin solid #88AA88;
                   background-color: #E8F0E8;
                   margin: 1em 4em 1em 0em ; }
+.darkmode pr.dataExcert { background-color: #384038; }
+
 /* Example Queries */
 .query          { background-color:#f7f8ff; }
 .queryExcerpt   { background-color:#f7f8ff; }
+
+.darkmode .query       { background-color:#37383f; }
+.darkmode .queryExcert { background-color:#37383f; }
+
 pre.query	{ border:thin solid #8888aa;
                   margin: 1em 4em 1em 0em ; }
 /* Example Results */
@@ -685,11 +691,17 @@ PREFIX ns: &lt;http://example.org/ns#&gt;
           <code>http://example/bookStore</code>.</p>
           <pre class="query nohighlight">PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
 DELETE DATA
-{ GRAPH &lt;http://example/bookStore&gt; { &lt;http://example/book1&gt;  dc:title  "Fundamentals of Compiler Desing" } } ;
+{ GRAPH &lt;http://example/bookStore&gt; { 
+    &lt;http://example/book1&gt;  dc:title  "Fundamentals of Compiler Desing" 
+  } 
+} ;
 
 PREFIX dc: &lt;http://purl.org/dc/elements/1.1/&gt;
 INSERT DATA
-{ GRAPH &lt;http://example/bookStore&gt; { &lt;http://example/book1&gt;  dc:title  "Fundamentals of Compiler Design" } }
+{ GRAPH &lt;http://example/bookStore&gt; {
+    &lt;http://example/book1&gt;  dc:title  "Fundamentals of Compiler Design"
+  }
+}
 </pre>
           <p>Data before:</p>
           <pre class="data"><strong># Graph: http://example/bookStore</strong>
